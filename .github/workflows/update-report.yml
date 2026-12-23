@@ -1,0 +1,49 @@
+name: Update stock report
+
+on:
+  schedule:
+    # after the NSE closes, Mon-Fri: 4:07 PM India time, and again at 6:07 PM in case the first one failed (cron is in UTC)
+    - cron: "37 10 * * 1-5"
+    - cron: "37 12 * * 1-5"
+  workflow_dispatch:
+
+permissions:
+  contents: write   # save the new prices
+  pages: write      # rebuild the page
+
+concurrency:
+  group: update-report
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Run tests
+        run: python -m unittest discover -s tests
+
+      - name: Update prices
+        run: python update_watchlist.py
+
+      - name: Save and publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git add alerts.csv companies.csv shortlisted.csv index.html
+          if git diff --cached --quiet; then
+            echo "No new prices"
+            exit 0
+          fi
+          git config user.name "price-watch-bot"
+          git config user.email "price-watch-bot@users.noreply.github.com"
+          git commit -m "Update stock report"
+          git pull --rebase
+          git push
+          gh api -X POST "repos/${{ github.repository }}/pages/builds"

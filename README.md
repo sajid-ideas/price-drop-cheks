@@ -37,12 +37,12 @@ Each price level alerts once per crossing, and again only after the price has mo
 Telegram secrets, and it never trades. Prices come from Yahoo Finance: unofficial, may be delayed, and may
 sometimes block GitHub's servers. Run it now: Actions -> Stock drop check -> Run workflow.
 
-## Watchlist files
-- `companies.csv`: the 11 companies being compared, including Reliance
-- `shortlisted.csv`: the 6 whose price is near a recent monthly low
+## Stock report page
+https://sajid-ideas.github.io/price-drop-cheks/ is built from three lists:
+- `alerts.csv`: stocks shown at the top. This file does not send alerts; those come only from `stocks.csv`.
+- `companies.csv`: all the companies being compared
+- `shortlisted.csv`: the shortlisted ones
 
-These are a snapshot of NSE closing prices (rupees, July to 23 December 2026, from Yahoo Finance; monthly lows and
-highs are rounded). They do not update by themselves and do not send alerts: alerts come only from `stocks.csv`.
-
-## HTML report
-`index.html` shows `alerts.csv` (stocks with Telegram alerts), then both watchlist files. After changing a CSV, rebuild it with `python3 build_report.py`.
+`update_watchlist.py` fills in the latest closing prices and each month's lowest and highest for the last 6 months, then
+rebuilds `index.html`. It runs after the market closes, Monday to Friday (Actions -> Update stock report). If any price
+cannot be read, nothing changes. To add a company, add a line with its name and Yahoo symbol; to remove one, delete its line.

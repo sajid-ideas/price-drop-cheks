@@ -1,4 +1,4 @@
-company,symbol,price_now,price_date,six_month_low,six_month_high,jul_low,jul_high,aug_low,aug_high,sep_low,sep_high,oct_low,oct_high,nov_low,nov_high,dec_to_23_low,dec_to_23_high
+company,symbol,price_now,price_date,six_month_low,six_month_high,2026-07_low,2026-07_high,2026-08_low,2026-08_high,2026-09_low,2026-09_high,2026-10_low,2026-10_high,2026-11_low,2026-11_high,2026-12_low,2026-12_high
 Tata Motors PV,TMPV.NS,253.00,2026-12-23,251,350,324,348,309,350,281,315,261,289,253,299,251,270
 Infosys,INFY.NS,1106.00,2026-12-23,985,1253,985,1156,1111,1191,994,1156,992,1185,1092,1184,1095,1253
 Jio Financial,JIOFIN.NS,204.50,2026-12-23,202,265,230,256,238,265,217,240,205,219,213,231,202,223

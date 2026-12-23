@@ -5,7 +5,6 @@ from html import escape
 from pathlib import Path
 
 ROOT = Path(__file__).parent
-MONTHS = [("jul", "Jul"), ("aug", "Aug"), ("sep", "Sep"), ("oct", "Oct"), ("nov", "Nov"), ("dec_to_23", "Dec*")]
 
 CSS = """
 :root{--bg:#f6f7f5;--card:#fff;--ink:#17211c;--mute:#5d6a63;--line:#dfe4e0;--accent:#0b6e4f;--pick:#dff1e8}
@@ -39,14 +38,29 @@ th:first-child{text-align:left;position:sticky;left:0;background:var(--card)}
 """
 
 
+def months_of(row):
+    """[('2026-07', 'Jul'), ..., ('2026-12', 'Dec so far')] from the CSV column names"""
+    keys = [k[:-4] for k in row if k.endswith("_low") and k[:4].isdigit()]
+    return [(k, f"{date.fromisoformat(k + '-01'):%b}" + (" so far" if k == keys[-1] else "")) for k in keys]
+
+
+def num(value):
+    return f"{int(value):,}" if value else "–"
+
+
+def span(row, key):
+    low, high = row[key + "_low"], row[key + "_high"]
+    return f"{int(low):,}–{int(high):,}" if low else "–"
+
+
 def table(rows):
     """Company names across the top, months going down."""
     def row(label, cells, cls=""):
         return f"<tr{cls}><th scope=row>{label}</th>" + "".join(f"<td>{c}</td>" for c in cells) + "</tr>\n"
     body = row("Price now", [f"{float(r['price_now']):,.2f}" for r in rows], " class=now")
-    for key, label in MONTHS:
-        body += row(label, [f"{int(r[key + '_low']):,}–{int(r[key + '_high']):,}" for r in rows])
-    body += row("6 months", [f"{int(r['six_month_low']):,}–{int(r['six_month_high']):,}" for r in rows], " class=total")
+    for key, label in months_of(rows[0]):
+        body += row(label, [span(r, key) for r in rows])
+    body += row("6 months", [span(r, "six_month") for r in rows], " class=total")
     head = "".join(f"<th scope=col>{escape(r['company'])}</th>" for r in rows)
     return f"<div class=wrap><table><thead><tr><th scope=col>Month</th>{head}</tr></thead><tbody>\n{body}</tbody></table></div>"
 
@@ -63,8 +77,8 @@ def watch_card(r, levels):
     level = levels.get(r["symbol"], {})
     alerts = [f"falls to ₹{float(level[k]):,.0f}" if k == "below_price" else f"rises to ₹{float(level[k]):,.0f}"
               for k in ("below_price", "above_price") if level.get(k)]
-    body = "".join(f"<tr><th scope=row>{m}</th><td>{int(r[k + '_low']):,}</td><td>{int(r[k + '_high']):,}</td></tr>\n"
-                   for k, m in MONTHS)
+    body = "".join(f"<tr><th scope=row>{m}</th><td>{num(r[k + '_low'])}</td><td>{num(r[k + '_high'])}</td></tr>\n"
+                   for k, m in months_of(r))
     body += (f"<tr class=total><th scope=row>6 months</th><td>{int(r['six_month_low']):,}</td>"
              f"<td>{int(r['six_month_high']):,}</td></tr>")
     return (f"<section class=watch><div><h2>{escape(r['company'])}</h2><p>Price now</p>"
@@ -83,7 +97,7 @@ def main():
     companies, short = read("companies.csv"), read("shortlisted.csv")
     levels = {r["symbol"]: r for r in read("stocks.csv")}
     watch = "\n".join(watch_card(r, levels) for r in read("alerts.csv"))
-    day = date.fromisoformat(companies[0]["price_date"])
+    day = date.fromisoformat(max(r["price_date"] for r in companies))
     html = f"""<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Stock report</title><style>{CSS}</style></head><body><main>
@@ -97,8 +111,9 @@ def main():
 {table(companies)}
 <h2>Last 6 months: shortlisted</h2>
 {table(short)}
-<p class="note">Each month shows its lowest–highest closing price. *December is up to the 23rd. Source: Yahoo Finance. These are saved prices and do
-not update by themselves. A price near its low can keep falling. This is not investment advice.</p>
+<p class="note">Each month shows its lowest–highest closing price. Prices update after the market closes, Monday to
+Friday; if an update fails, the last saved prices stay with their date at the top. Source: Yahoo Finance. A price near
+its low can keep falling. This is not investment advice.</p>
 </main></body></html>
 """
     (ROOT / "index.html").write_text(html, encoding="utf-8")

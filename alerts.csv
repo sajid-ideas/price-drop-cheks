@@ -1,2 +1,2 @@
-company,symbol,price_now,price_date,six_month_low,six_month_high,jul_low,jul_high,aug_low,aug_high,sep_low,sep_high,oct_low,oct_high,nov_low,nov_high,dec_to_23_low,dec_to_23_high
+company,symbol,price_now,price_date,six_month_low,six_month_high,2026-07_low,2026-07_high,2026-08_low,2026-08_high,2026-09_low,2026-09_high,2026-10_low,2026-10_high,2026-11_low,2026-11_high,2026-12_low,2026-12_high
 Reliance,RELIANCE.NS,1235.00,2026-12-23,1158,1396,1268,1327,1277,1335,1182,1322,1158,1218,1300,1396,1235,1369
