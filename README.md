@@ -43,3 +43,6 @@ sometimes block GitHub's servers. Run it now: Actions -> Stock drop check -> Run
 
 These are a snapshot of NSE closing prices (rupees, July to 23 December 2026, from Yahoo Finance; monthly lows and
 highs are rounded). They do not update by themselves and do not send alerts: alerts come only from `stocks.csv`.
+
+## HTML report
+`index.html` shows both watchlist files as one page. After changing either CSV, rebuild it with `python3 build_report.py`.
