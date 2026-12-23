@@ -30,9 +30,9 @@ Some shops (notably Amazon and Flipkart) block requests from GitHub's servers. I
 
 `state.json` stores the last seen and lowest price per product; the workflow commits it automatically.
 
-## Stock drop alerts
+## Stock alerts
 `stockwatch.py` checks the stocks in `stocks.csv` every 15 minutes while the NSE is open and sends a Telegram
-message when one is down `drop_percent` from the last close, or at/below `target_price`. It repeats the
-same day only if the price falls another 1%. It uses the same Telegram secrets, and it never trades.
-Prices come from Yahoo Finance: unofficial, may be delayed, and may sometimes block GitHub's servers.
-Run it now: Actions -> Stock drop check -> Run workflow.
+message when one is down `drop_percent` from the last close, falls to `below_price`, or rises to `above_price`.
+Each price level alerts once per crossing, and again only after the price has moved 1% back. It uses the same
+Telegram secrets, and it never trades. Prices come from Yahoo Finance: unofficial, may be delayed, and may
+sometimes block GitHub's servers. Run it now: Actions -> Stock drop check -> Run workflow.

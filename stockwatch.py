@@ -1,5 +1,5 @@
-"""Stock drop watcher. Reads stocks.csv, gets each price from Yahoo Finance and sends a
-Telegram alert when a stock falls enough today. It only notifies; it never trades."""
+"""Stock price watcher. Reads stocks.csv, gets each price from Yahoo Finance and sends a
+Telegram alert when a stock falls enough today or crosses a price you set. It only notifies; it never trades."""
 from __future__ import annotations
 
 import csv
@@ -31,11 +31,11 @@ def load_stocks(path: Path) -> list[dict]:
         if None in row:
             raise ValueError(f"Too many columns in {path.name} (no commas inside numbers): {row}")
         symbol = (row.get("symbol") or "").strip()
-        drop, target = to_number(row.get("drop_percent")), to_number(row.get("target_price"))
-        if not symbol or (drop is None and target is None):
+        drop, below, above = (to_number(row.get(k)) for k in ("drop_percent", "below_price", "above_price"))
+        if not symbol or (drop is None and below is None and above is None):
             raise ValueError(f"Bad row in {path.name}: {row}")
         stocks.append({"name": (row.get("name") or "").strip() or symbol, "symbol": symbol,
-                       "drop": drop, "target": target})
+                       "drop": drop, "below": below, "above": above})
     return stocks
 
 
@@ -59,10 +59,29 @@ def get_quote(symbol: str) -> dict:
     raise RuntimeError(f"could not get a price: {error}")
 
 
-def should_alert(stock: dict, price: float, previous: float, last_alert: float | None) -> bool:
-    fell = stock["drop"] is not None and price <= previous * (1 - stock["drop"] / 100)
-    hit = stock["target"] is not None and price <= stock["target"]
-    return (fell or hit) and (last_alert is None or price <= last_alert * REPEAT_STEP)
+def check_alerts(stock: dict, price: float, previous: float, last: dict, today: str) -> tuple[list[str], dict]:
+    """Return the reasons to alert, and the state to save once the alert has been sent."""
+    reasons, new = [], dict(last)
+    # Price levels: one alert per crossing, ready again once the price has moved 1% back.
+    if stock["below"] is not None:
+        if price <= stock["below"] and not last.get("below"):
+            reasons.append(f"Fell to Rs {stock['below']:,.0f} or lower")
+            new["below"] = True
+        elif price >= stock["below"] * 1.01:
+            new["below"] = False
+    if stock["above"] is not None:
+        if price >= stock["above"] and not last.get("above"):
+            reasons.append(f"Rose to Rs {stock['above']:,.0f} or higher")
+            new["above"] = True
+        elif price <= stock["above"] * 0.99:
+            new["above"] = False
+    # Daily fall: once a day, and again only if it falls another 1%.
+    if stock["drop"] is not None and price <= previous * (1 - stock["drop"] / 100):
+        last_drop = last.get("price") if last.get("date") == today else None
+        if last_drop is None or price <= last_drop * REPEAT_STEP:
+            reasons.append(f"Down {stock['drop']:g}% or more from the last close")
+            new.update(date=today, price=price)
+    return reasons, new
 
 
 def main(now: datetime | None = None) -> int:
@@ -89,15 +108,17 @@ def main(now: datetime | None = None) -> int:
             print("    No trading yet today, skipping")
             continue
         last = state.get(s["symbol"], {})
-        last_alert = last.get("price") if last.get("date") == str(today) else None
-        if not should_alert(s, price, q["previous"], last_alert):
+        reasons, new = check_alerts(s, price, q["previous"], last, str(today))
+        if not reasons:
+            state[s["symbol"]] = new
             continue
-        text = (f"Stock drop: {s['name']}\nNow Rs {price:,.2f} ({change:+.2f}% from last close "
-                f"Rs {q['previous']:,.2f})\nPrice time: {q['time']:%d-%m-%Y %H:%M} IST")
+        text = (f"Stock alert: {s['name']}\n" + "\n".join(reasons) + f"\nNow Rs {price:,.2f} ({change:+.2f}% "
+                f"from last close Rs {q['previous']:,.2f})\nPrice time: {q['time']:%d-%m-%Y %H:%M} IST")
         if dry:
             print("  [DRY RUN] would send:\n    " + text.replace("\n", "\n    "))
         elif send_telegram(token, chat_id, text):
-            state[s["symbol"]] = {"date": str(today), "price": price}
+            print("    Alert sent: " + "; ".join(reasons))
+            state[s["symbol"]] = new
         else:
             failed = True
 

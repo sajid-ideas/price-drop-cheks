@@ -1,5 +1,6 @@
-# One stock per line. symbol = Yahoo Finance symbol (NSE: .NS, BSE: .BO)
-# drop_percent: alert when it is down this much from yesterday's close. target_price: alert at or below this.
-# Fill in one or both.
-name,symbol,drop_percent,target_price
-Reliance,RELIANCE.NS,2,
+# One stock per line. symbol = Yahoo Finance symbol (NSE: .NS, BSE: .BO). Fill in at least one alert.
+# drop_percent: alert when it is down this much from the last close.
+# below_price:  alert when it falls to this price or lower.
+# above_price:  alert when it rises to this price or higher.
+name,symbol,drop_percent,below_price,above_price
+Reliance,RELIANCE.NS,,1200,1300
