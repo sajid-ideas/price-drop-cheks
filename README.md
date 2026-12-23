@@ -36,3 +36,10 @@ message when one is down `drop_percent` from the last close, falls to `below_pri
 Each price level alerts once per crossing, and again only after the price has moved 1% back. It uses the same
 Telegram secrets, and it never trades. Prices come from Yahoo Finance: unofficial, may be delayed, and may
 sometimes block GitHub's servers. Run it now: Actions -> Stock drop check -> Run workflow.
+
+## Watchlist files
+- `companies.csv`: the 10 companies being compared
+- `shortlisted.csv`: the 6 whose price is near a recent monthly low
+
+These are a snapshot of NSE closing prices (rupees, July to 23 December 2026, from Yahoo Finance; monthly lows and
+highs are rounded). They do not update by themselves and do not send alerts: alerts come only from `stocks.csv`.
