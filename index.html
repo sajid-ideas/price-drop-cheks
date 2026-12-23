@@ -24,10 +24,22 @@ th:first-child{text-align:left;position:sticky;left:0;background:var(--card)}
 .list .pick{background:var(--pick);border-color:var(--accent)}
 .key{margin-top:10px;font-size:14px}
 .key i{display:inline-block;width:12px;height:12px;border-radius:3px;background:var(--pick);border:1px solid var(--accent);vertical-align:-1px}
+.watch{margin-top:24px;padding:20px;background:var(--pick);border:1px solid var(--accent);border-radius:12px;display:grid;grid-template-columns:minmax(200px,1fr) minmax(0,2fr);gap:20px}
+.watch h2{margin:0 0 12px;font-size:24px}
+.watch .big{font-size:34px;line-height:1.2;font-weight:700;color:var(--accent);margin-bottom:12px;font-variant-numeric:tabular-nums}
+@media(max-width:640px){.watch{grid-template-columns:minmax(0,1fr);padding:16px}}
 .note{margin-top:28px;font-size:14px}
 </style></head><body><main>
 <h1>Stock report</h1>
 <p>NSE closing prices in rupees, 23 December 2026</p>
+<section class=watch><div><h2>Reliance</h2><p>Price now</p><p class=big>₹1,235.00</p><p>Telegram alert when it falls to ₹1,200 or rises to ₹1,300</p></div><div class=wrap><table><thead><tr><th scope=col>Month</th><th scope=col>Lowest</th><th scope=col>Highest</th></tr></thead><tbody>
+<tr><th scope=row>Jul</th><td>1,268</td><td>1,327</td></tr>
+<tr><th scope=row>Aug</th><td>1,277</td><td>1,335</td></tr>
+<tr><th scope=row>Sep</th><td>1,182</td><td>1,322</td></tr>
+<tr><th scope=row>Oct</th><td>1,158</td><td>1,218</td></tr>
+<tr><th scope=row>Nov</th><td>1,300</td><td>1,396</td></tr>
+<tr><th scope=row>Dec*</th><td>1,235</td><td>1,369</td></tr>
+<tr class=total><th scope=row>6 months</th><td>1,158</td><td>1,396</td></tr></tbody></table></div></section>
 <h2>Companies (10)</h2>
 <ol class=list><li class=pick><b>Tata Motors PV</b><span>₹253.00</span></li><li class=pick><b>Infosys</b><span>₹1,106.00</span></li><li class=pick><b>Jio Financial</b><span>₹204.50</span></li><li><b>Wipro</b><span>₹187.06</span></li><li class=pick><b>Adani Enterprises</b><span>₹2,260.00</span></li><li class=pick><b>Tata Steel</b><span>₹159.32</span></li><li class=pick><b>ONGC</b><span>₹217.89</span></li><li><b>ITC</b><span>₹303.90</span></li><li><b>TCS</b><span>₹2,500.00</span></li><li><b>HDFC Life</b><span>₹587.30</span></li></ol>
 <p class="key"><i></i> Shortlisted (6)</p>

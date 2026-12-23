@@ -45,4 +45,4 @@ These are a snapshot of NSE closing prices (rupees, July to 23 December 2026, fr
 highs are rounded). They do not update by themselves and do not send alerts: alerts come only from `stocks.csv`.
 
 ## HTML report
-`index.html` shows both watchlist files as one page. After changing either CSV, rebuild it with `python3 build_report.py`.
+`index.html` shows `alerts.csv` (stocks with Telegram alerts), then both watchlist files. After changing a CSV, rebuild it with `python3 build_report.py`.

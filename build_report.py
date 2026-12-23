@@ -1,4 +1,4 @@
-"""Build index.html from companies.csv and shortlisted.csv. Run: python3 build_report.py"""
+"""Build index.html from alerts.csv, companies.csv and shortlisted.csv. Run: python3 build_report.py"""
 import csv
 from datetime import date
 from html import escape
@@ -31,6 +31,10 @@ th:first-child{text-align:left;position:sticky;left:0;background:var(--card)}
 .list .pick{background:var(--pick);border-color:var(--accent)}
 .key{margin-top:10px;font-size:14px}
 .key i{display:inline-block;width:12px;height:12px;border-radius:3px;background:var(--pick);border:1px solid var(--accent);vertical-align:-1px}
+.watch{margin-top:24px;padding:20px;background:var(--pick);border:1px solid var(--accent);border-radius:12px;display:grid;grid-template-columns:minmax(200px,1fr) minmax(0,2fr);gap:20px}
+.watch h2{margin:0 0 12px;font-size:24px}
+.watch .big{font-size:34px;line-height:1.2;font-weight:700;color:var(--accent);margin-bottom:12px;font-variant-numeric:tabular-nums}
+@media(max-width:640px){.watch{grid-template-columns:minmax(0,1fr);padding:16px}}
 .note{margin-top:28px;font-size:14px}
 """
 
@@ -54,19 +58,38 @@ def company_list(rows, short):
         f"<span>₹{float(r['price_now']):,.2f}</span></li>" for r in rows) + "</ol>"
 
 
+def watch_card(r, levels):
+    """One stock that has Telegram alerts: price now, alert prices, then each month's lowest and highest."""
+    level = levels.get(r["symbol"], {})
+    alerts = [f"falls to ₹{float(level[k]):,.0f}" if k == "below_price" else f"rises to ₹{float(level[k]):,.0f}"
+              for k in ("below_price", "above_price") if level.get(k)]
+    body = "".join(f"<tr><th scope=row>{m}</th><td>{int(r[k + '_low']):,}</td><td>{int(r[k + '_high']):,}</td></tr>\n"
+                   for k, m in MONTHS)
+    body += (f"<tr class=total><th scope=row>6 months</th><td>{int(r['six_month_low']):,}</td>"
+             f"<td>{int(r['six_month_high']):,}</td></tr>")
+    return (f"<section class=watch><div><h2>{escape(r['company'])}</h2><p>Price now</p>"
+            f"<p class=big>₹{float(r['price_now']):,.2f}</p>"
+            + (f"<p>Telegram alert when it {' or '.join(alerts)}</p>" if alerts else "")
+            + f"</div><div class=wrap><table><thead><tr><th scope=col>Month</th><th scope=col>Lowest</th>"
+              f"<th scope=col>Highest</th></tr></thead><tbody>\n{body}</tbody></table></div></section>")
+
+
 def read(name):
     with open(ROOT / name, newline="", encoding="utf-8") as f:
-        return list(csv.DictReader(f))
+        return list(csv.DictReader(line for line in f if line.strip() and not line.startswith("#")))
 
 
 def main():
     companies, short = read("companies.csv"), read("shortlisted.csv")
+    levels = {r["symbol"]: r for r in read("stocks.csv")}
+    watch = "\n".join(watch_card(r, levels) for r in read("alerts.csv"))
     day = date.fromisoformat(companies[0]["price_date"])
     html = f"""<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Stock report</title><style>{CSS}</style></head><body><main>
 <h1>Stock report</h1>
 <p>NSE closing prices in rupees, {day.day} {day:%B %Y}</p>
+{watch}
 <h2>Companies ({len(companies)})</h2>
 {company_list(companies, short)}
 <p class="key"><i></i> Shortlisted ({len(short)})</p>
