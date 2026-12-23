@@ -12,7 +12,7 @@ CSS = """
 @media(prefers-color-scheme:dark){:root{--bg:#101513;--card:#18201c;--ink:#e8eeea;--mute:#9aa8a0;--line:#2b3630;--accent:#4cc79a;--pick:#17382c}}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
-main{max-width:1240px;margin:0 auto;padding:32px 16px 48px}
+main{max-width:1340px;margin:0 auto;padding:32px 16px 48px}
 h1{font-size:28px;line-height:1.2;margin:0 0 4px}
 h2{font-size:20px;margin:36px 0 10px}
 p{margin:0;color:var(--mute)}

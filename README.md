@@ -38,7 +38,7 @@ Telegram secrets, and it never trades. Prices come from Yahoo Finance: unofficia
 sometimes block GitHub's servers. Run it now: Actions -> Stock drop check -> Run workflow.
 
 ## Watchlist files
-- `companies.csv`: the 10 companies being compared
+- `companies.csv`: the 11 companies being compared, including Reliance
 - `shortlisted.csv`: the 6 whose price is near a recent monthly low
 
 These are a snapshot of NSE closing prices (rupees, July to 23 December 2026, from Yahoo Finance; monthly lows and
