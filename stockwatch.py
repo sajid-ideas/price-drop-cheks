@@ -1,0 +1,101 @@
+"""Stock drop watcher. Reads stocks.csv, gets each price from Yahoo Finance and sends a
+Telegram alert when a stock falls enough today. It only notifies; it never trades."""
+from __future__ import annotations
+
+import csv
+import json
+import os
+import sys
+import urllib.parse
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+
+from pricewatch import fetch, send_telegram, to_number
+
+IST = timezone(timedelta(hours=5, minutes=30))
+ROOT = Path(__file__).parent
+STOCKS_FILE = Path(os.environ.get("STOCKS_FILE", ROOT / "stocks.csv"))
+STATE_FILE = Path(os.environ.get("STOCK_STATE_FILE", ROOT / "stock_state.json"))
+REPEAT_STEP = 0.99  # after an alert, alert again the same day only if it falls another 1%
+
+
+def load_stocks(path: Path) -> list[dict]:
+    with open(path, newline="", encoding="utf-8") as f:
+        lines = [l for l in f if l.strip() and not l.lstrip().startswith("#")]
+    stocks = []
+    for row in csv.DictReader(lines):
+        if None in row:
+            raise ValueError(f"Too many columns in {path.name} (no commas inside numbers): {row}")
+        symbol = (row.get("symbol") or "").strip()
+        drop, target = to_number(row.get("drop_percent")), to_number(row.get("target_price"))
+        if not symbol or (drop is None and target is None):
+            raise ValueError(f"Bad row in {path.name}: {row}")
+        stocks.append({"name": (row.get("name") or "").strip() or symbol, "symbol": symbol,
+                       "drop": drop, "target": target})
+    return stocks
+
+
+def parse_quote(body: str) -> dict:
+    meta = json.loads(body)["chart"]["result"][0]["meta"]
+    return {"price": float(meta["regularMarketPrice"]),
+            "previous": float(meta.get("previousClose") or meta["chartPreviousClose"]),
+            "time": datetime.fromtimestamp(meta["regularMarketTime"], IST)}
+
+
+def get_quote(symbol: str) -> dict:
+    error = None
+    for host in ("query1", "query2"):
+        try:
+            return parse_quote(fetch(f"https://{host}.finance.yahoo.com/v8/finance/chart/"
+                                     f"{urllib.parse.quote(symbol)}?range=1d&interval=5m"))
+        except Exception as e:  # noqa: BLE001
+            error = e
+    raise RuntimeError(f"could not get a price: {error}")
+
+
+def should_alert(stock: dict, price: float, previous: float, last_alert: float | None) -> bool:
+    fell = stock["drop"] is not None and price <= previous * (1 - stock["drop"] / 100)
+    hit = stock["target"] is not None and price <= stock["target"]
+    return (fell or hit) and (last_alert is None or price <= last_alert * REPEAT_STEP)
+
+
+def main(now: datetime | None = None) -> int:
+    dry = os.environ.get("DRY_RUN", "false").lower() == "true"
+    token, chat_id = os.environ.get("TELEGRAM_BOT_TOKEN", ""), os.environ.get("TELEGRAM_CHAT_ID", "")
+    today = (now or datetime.now(IST)).date()
+    stocks = load_stocks(STOCKS_FILE)
+    state = json.loads(STATE_FILE.read_text()) if STATE_FILE.exists() else {}
+    failed = False
+
+    for s in stocks:
+        try:
+            q = get_quote(s["symbol"])
+        except Exception as e:  # noqa: BLE001
+            print(f"  ! {s['name']}: {e}")
+            failed = True
+            continue
+        price, change = q["price"], (q["price"] / q["previous"] - 1) * 100
+        print(f"  {s['name']}: Rs {price:,.2f} ({change:+.2f}%) at {q['time']:%d-%m-%Y %H:%M} IST")
+        if q["time"].date() != today and not dry:
+            print("    No trading yet today, skipping")
+            continue
+        last = state.get(s["symbol"], {})
+        last_alert = last.get("price") if last.get("date") == str(today) else None
+        if not should_alert(s, price, q["previous"], last_alert):
+            continue
+        text = (f"Stock drop: {s['name']}\nNow Rs {price:,.2f} ({change:+.2f}% from last close "
+                f"Rs {q['previous']:,.2f})\nPrice time: {q['time']:%d-%m-%Y %H:%M} IST")
+        if dry:
+            print("  [DRY RUN] would send:\n    " + text.replace("\n", "\n    "))
+        elif send_telegram(token, chat_id, text):
+            state[s["symbol"]] = {"date": str(today), "price": price}
+        else:
+            failed = True
+
+    if not dry:
+        STATE_FILE.write_text(json.dumps(state, indent=2, sort_keys=True) + "\n")
+    return 1 if failed else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

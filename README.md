@@ -29,3 +29,10 @@ Some shops (notably Amazon and Flipkart) block requests from GitHub's servers. I
 "could not read" in the run summary, that site is blocking it or uses a layout the reader does not know.
 
 `state.json` stores the last seen and lowest price per product; the workflow commits it automatically.
+
+## Stock drop alerts
+`stockwatch.py` checks the stocks in `stocks.csv` every hour while the NSE is open and sends a Telegram
+message when one is down `drop_percent` from the last close, or at/below `target_price`. It repeats the
+same day only if the price falls another 1%. It uses the same Telegram secrets, and it never trades.
+Prices come from Yahoo Finance: unofficial, may be delayed, and may sometimes block GitHub's servers.
+Run it now: Actions -> Stock drop check -> Run workflow.
