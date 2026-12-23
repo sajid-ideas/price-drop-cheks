@@ -19,7 +19,7 @@ class StockWatchTest(unittest.TestCase):
         csv = Path(d.name) / "s.csv"
         csv.write_text("name,symbol,drop_percent,target_price\nReliance,RELIANCE.NS,2,\n")
         for p in (patch.object(sw, "STOCKS_FILE", csv), patch.object(sw, "STATE_FILE", Path(d.name) / "st.json"),
-                  patch.dict(os.environ, {"DRY_RUN": "false"})):
+                  patch.object(sw, "RETRY_WAIT", 0), patch.dict(os.environ, {"DRY_RUN": "false"})):
             p.start(); self.addCleanup(p.stop)
 
     def run_at(self, price, now=NOW, when=None, ok=True):
@@ -50,6 +50,10 @@ class StockWatchTest(unittest.TestCase):
     def test_blocked_source_fails_run(self):
         with patch.object(sw, "fetch", side_effect=OSError("429")):
             self.assertEqual(sw.main(NOW), 1)
+
+    def test_test_message(self):
+        with patch.dict(os.environ, {"TEST_MESSAGE": "true", "DRY_RUN": "true"}):
+            self.assertEqual(self.run_at(1000), (1, 0))
 
     def test_shipped_csv(self):
         self.assertEqual(sw.load_stocks(sw.ROOT / "stocks.csv")[0]["symbol"], "RELIANCE.NS")

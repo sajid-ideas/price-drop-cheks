@@ -6,6 +6,7 @@ import csv
 import json
 import os
 import sys
+import time
 import urllib.parse
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
@@ -13,6 +14,9 @@ from pathlib import Path
 from pricewatch import fetch, send_telegram, to_number
 
 IST = timezone(timedelta(hours=5, minutes=30))
+# Yahoo refuses browser-like requests from GitHub (429) but accepts one that says what it is.
+HEADERS = {"User-Agent": "price-drop-cheks/1.0 (personal price alert; github.com/sajid-ideas)"}
+RETRY_WAIT = 20  # seconds
 ROOT = Path(__file__).parent
 STOCKS_FILE = Path(os.environ.get("STOCKS_FILE", ROOT / "stocks.csv"))
 STATE_FILE = Path(os.environ.get("STOCK_STATE_FILE", ROOT / "stock_state.json"))
@@ -44,10 +48,12 @@ def parse_quote(body: str) -> dict:
 
 def get_quote(symbol: str) -> dict:
     error = None
-    for host in ("query1", "query2"):
+    for attempt, host in enumerate(("query1", "query2", "query1")):
+        if attempt:
+            time.sleep(RETRY_WAIT)
         try:
             return parse_quote(fetch(f"https://{host}.finance.yahoo.com/v8/finance/chart/"
-                                     f"{urllib.parse.quote(symbol)}?range=1d&interval=5m"))
+                                     f"{urllib.parse.quote(symbol)}?range=1d&interval=5m", HEADERS))
         except Exception as e:  # noqa: BLE001
             error = e
     raise RuntimeError(f"could not get a price: {error}")
@@ -66,6 +72,8 @@ def main(now: datetime | None = None) -> int:
     stocks = load_stocks(STOCKS_FILE)
     state = json.loads(STATE_FILE.read_text()) if STATE_FILE.exists() else {}
     failed = False
+    test = os.environ.get("TEST_MESSAGE", "false").lower() == "true"
+    lines = []
 
     for s in stocks:
         try:
@@ -76,6 +84,7 @@ def main(now: datetime | None = None) -> int:
             continue
         price, change = q["price"], (q["price"] / q["previous"] - 1) * 100
         print(f"  {s['name']}: Rs {price:,.2f} ({change:+.2f}%) at {q['time']:%d-%m-%Y %H:%M} IST")
+        lines.append(f"{s['name']}: Rs {price:,.2f} ({change:+.2f}%)")
         if q["time"].date() != today and not dry:
             print("    No trading yet today, skipping")
             continue
@@ -91,6 +100,11 @@ def main(now: datetime | None = None) -> int:
             state[s["symbol"]] = {"date": str(today), "price": price}
         else:
             failed = True
+
+    if test:
+        ok = send_telegram(token, chat_id, "Test message: stock alerts are set up.\n" + "\n".join(lines))
+        print(f"  Test message sent: {ok}")
+        failed = failed or not ok
 
     if not dry:
         STATE_FILE.write_text(json.dumps(state, indent=2, sort_keys=True) + "\n")

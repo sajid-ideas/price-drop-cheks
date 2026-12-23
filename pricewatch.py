@@ -75,8 +75,8 @@ def extract_price(html: str) -> float | None:
     return None
 
 
-def fetch(url: str) -> str:
-    req = urllib.request.Request(url, headers=HEADERS)
+def fetch(url: str, headers: dict = HEADERS) -> str:
+    req = urllib.request.Request(url, headers=headers)
     with urllib.request.urlopen(req, timeout=30) as resp:
         return resp.read().decode("utf-8", errors="replace")
 
