@@ -1,0 +1,50 @@
+name: Price drop check
+
+on:
+  schedule:
+    - cron: "0 */6 * * *"   # every 6 hours (UTC)
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "Dry run: print alerts instead of sending them"
+        type: boolean
+        default: true
+
+permissions:
+  contents: write   # lets the job save state.json (last seen prices)
+
+concurrency:
+  group: price-check
+  cancel-in-progress: false
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Run tests
+        run: python -m unittest discover -s tests
+
+      - name: Check prices
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          DRY_RUN: ${{ github.event_name == 'workflow_dispatch' && inputs.dry_run || 'false' }}
+        run: python pricewatch.py
+
+      - name: Save last seen prices
+        if: ${{ github.event_name == 'schedule' || inputs.dry_run == false }}
+        run: |
+          if [ -n "$(git status --porcelain state.json)" ]; then
+            git config user.name "price-watch-bot"
+            git config user.email "price-watch-bot@users.noreply.github.com"
+            git add state.json
+            git commit -m "Update last seen prices [skip ci]"
+            git push
+          fi

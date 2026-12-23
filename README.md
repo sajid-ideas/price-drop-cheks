@@ -1,0 +1,31 @@
+# price-drop-cheks
+
+Watches product pages and sends a Telegram message when a price falls to your target.
+Plain Python (no dependencies), runs free on GitHub Actions every 6 hours.
+
+## Add products
+Edit `products.csv`, one product per line:
+
+```
+name,url,target_price
+Sony headphones,https://example.com/product/123,15000
+```
+
+`target_price` is a plain number in rupees (no commas). You get an alert when the price is at or
+below it, and again only if it falls lower.
+
+## One-time setup
+Repo secrets (Settings -> Secrets and variables -> Actions):
+- `TELEGRAM_BOT_TOKEN` - from @BotFather
+- `TELEGRAM_CHAT_ID` - your chat id (press Start on your bot, then open `https://api.telegram.org/bot<TOKEN>/getUpdates`)
+
+## Run it now
+Actions -> Price drop check -> Run workflow. Leave "dry run" ticked to just print alerts.
+Locally: `DRY_RUN=true python3 pricewatch.py`
+
+## How the price is found
+In order: schema.org JSON-LD, `og:price:amount` / `itemprop=price` meta tags, then Amazon-style markup.
+Some shops (notably Amazon and Flipkart) block requests from GitHub's servers. If a product shows
+"could not read" in the run summary, that site is blocking it or uses a layout the reader does not know.
+
+`state.json` stores the last seen and lowest price per product; the workflow commits it automatically.

@@ -1,0 +1,2 @@
+# One product per line:  name,url,target_price   (target in rupees; alert when price <= target)
+name,url,target_price
