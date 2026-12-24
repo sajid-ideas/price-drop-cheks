@@ -21,7 +21,7 @@ class UpdateTest(unittest.TestCase):
     def setUp(self):
         d = tempfile.TemporaryDirectory(); self.addCleanup(d.cleanup)
         self.dir = Path(d.name)
-        for f in uw.FILES + ["stocks.csv", "fundamentals.csv"]:
+        for f in uw.FILES + ["stocks.csv"]:
             shutil.copy(uw.ROOT / f, self.dir / f)
         for p in (patch.object(uw, "ROOT", self.dir), patch.object(br, "ROOT", self.dir),
                   patch.object(uw, "RETRY_WAIT", 0), patch.object(uw, "PAUSE", 0)):
@@ -58,12 +58,11 @@ class UpdateTest(unittest.TestCase):
             self.assertEqual(uw.main(), 0)
         self.assertIn("New Co", (self.dir / "index.html").read_text())
 
-    def test_low_trend(self):
-        def row(*lows):
-            return {f"2026-{10 + i}_{k}": str(v) for i, v in enumerate(lows) for k in ("low", "high")}
-        self.assertEqual(br.low_trend(row(261, 253, 250)), "Falling")
-        self.assertEqual(br.low_trend(row(250, 253, 261)), "Rising")
-        self.assertEqual(br.low_trend(row(1158, 1300, 1229)), "Mixed")
+    def test_alert_status(self):
+        level = {"name": "X", "symbol": "X.NS", "below_price": "1250", "above_price": "1300"}
+        for price, text in ((1250, "At or below low alert"), (1275, "Between the two"), (1300, "At or above high alert")):
+            self.assertIn(text, br.alert_table([level], {"X.NS": float(price)}))
+        self.assertIn("–", br.alert_table([level], {}))
 
 
 if __name__ == "__main__":

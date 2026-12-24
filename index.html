@@ -28,7 +28,6 @@ th:first-child{text-align:left;position:sticky;left:0;background:var(--card)}
 .watch h2{margin:0 0 12px;font-size:24px}
 .watch .big{font-size:34px;line-height:1.2;font-weight:700;color:var(--accent);margin-bottom:12px;font-variant-numeric:tabular-nums}
 @media(max-width:640px){.watch{grid-template-columns:minmax(0,1fr);padding:16px}}
-.facts td{white-space:normal;min-width:110px;vertical-align:top}
 .note{margin-top:28px;font-size:14px}
 </style></head><body><main>
 <h1>Stock report</h1>
@@ -74,17 +73,12 @@ th:first-child{text-align:left;position:sticky;left:0;background:var(--card)}
 <tr><th scope=row>Dec so far</th><td>1,229–1,369</td><td>250–270</td><td>1,084–1,253</td><td>202–223</td><td>2,260–2,618</td><td>158–166</td><td>215–226</td></tr>
 <tr class=total><th scope=row>6 months</th><td>1,158–1,396</td><td>250–350</td><td>985–1,253</td><td>202–265</td><td>2,260–3,212</td><td>158–193</td><td>215–252</td></tr>
 </tbody></table></div>
-<h2>Compare the shortlisted companies</h2>
-<div class='wrap facts'><table><thead><tr><th scope=col>Fact</th><th scope=col>Reliance</th><th scope=col>Tata Motors PV</th><th scope=col>Infosys</th><th scope=col>Jio Financial</th><th scope=col>Adani Enterprises</th><th scope=col>Tata Steel</th><th scope=col>ONGC</th></tr></thead><tbody>
-<tr><th scope=row>Above 6-month low</th><td>6%</td><td>0%</td><td>10%</td><td>1%</td><td>1%</td><td>0%</td><td>1%</td></tr>
-<tr><th scope=row>Below 6-month high</th><td>12%</td><td>29%</td><td>14%</td><td>23%</td><td>29%</td><td>18%</td><td>14%</td></tr>
-<tr><th scope=row>Monthly low, last 3 months</th><td>Mixed</td><td>Falling</td><td>Mixed</td><td>Mixed</td><td>Mixed</td><td>Falling</td><td>Mixed</td></tr>
-<tr><th scope=row>Yearly profit</th><td>Up 16%</td><td>Not comparable (company split)</td><td>Up 5%</td><td>Down 3%</td><td>Up 33%</td><td>Up about 3 times</td><td>Up 14%</td></tr>
-<tr><th scope=row>Latest quarter</th><td>Profit</td><td>Loss</td><td>Profit</td><td>Profit</td><td>Profit (after 2 loss-making quarters)</td><td>Profit</td><td>Profit</td></tr>
+<h2>Alerts</h2>
+<div class=wrap><table><thead><tr><th scope=col>Company</th><th scope=col>Price now</th><th scope=col>Low alert</th><th scope=col>High alert</th><th scope=col>Status</th></tr></thead><tbody>
+<tr><th scope=row>Reliance</th><td>1,228.80</td><td>1,250</td><td>1,300</td><td>At or below low alert</td></tr>
+<tr><th scope=row>Adani Enterprises</th><td>2,286.80</td><td>2,300</td><td>2,500</td><td>At or below low alert</td></tr>
 </tbody></table></div>
-<p class="key">These are facts to weigh up, not a recommendation to buy. "Falling" means each month's low was lower than
-the month before. Yearly profit compares the year to March 2026 with the year before; latest quarter is July to
-September 2026. Profit figures are updated by hand.</p>
+<p class="key">A Telegram message is sent when a price reaches its low or high alert.</p>
 <p class="note">Each month shows its lowest–highest closing price. Prices update after the market closes, Monday to
 Friday; if an update fails, the last saved prices stay with their date at the top. Source: Yahoo Finance. A price near
 its low can keep falling. This is not investment advice.</p>
