@@ -3,4 +3,4 @@
 # below_price:  alert when it falls to this price or lower.
 # above_price:  alert when it rises to this price or higher.
 name,symbol,drop_percent,below_price,above_price
-Reliance,RELIANCE.NS,,1200,1300
+Reliance,RELIANCE.NS,,1250,1300
