@@ -84,6 +84,15 @@ def check_alerts(stock: dict, price: float, previous: float, last: dict, today: 
     return reasons, new
 
 
+def alert_text(stock: dict, price: float) -> str:
+    lines = [stock["name"], f"Price now: ₹{price:,.2f}"]
+    if stock["below"] is not None:
+        lines.append(f"Low limit: ₹{stock['below']:,.0f}")
+    if stock["above"] is not None:
+        lines.append(f"High limit: ₹{stock['above']:,.0f}")
+    return "\n".join(lines)
+
+
 def main(now: datetime | None = None) -> int:
     dry = os.environ.get("DRY_RUN", "false").lower() == "true"
     token, chat_id = os.environ.get("TELEGRAM_BOT_TOKEN", ""), os.environ.get("TELEGRAM_CHAT_ID", "")
@@ -112,8 +121,7 @@ def main(now: datetime | None = None) -> int:
         if not reasons:
             state[s["symbol"]] = new
             continue
-        text = (f"Stock alert: {s['name']}\n" + "\n".join(reasons) + f"\nNow Rs {price:,.2f} ({change:+.2f}% "
-                f"from last close Rs {q['previous']:,.2f})\nPrice time: {q['time']:%d-%m-%Y %H:%M} IST")
+        text = alert_text(s, price)
         if dry:
             print("  [DRY RUN] would send:\n    " + text.replace("\n", "\n    "))
         elif send_telegram(token, chat_id, text):
