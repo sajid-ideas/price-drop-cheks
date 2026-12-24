@@ -1,6 +1,14 @@
 {
-  "RELIANCE.NS": {
+  "ADANIENT.NS": {
+    "above": false,
+    "below": true
+  },
+  "INFY.NS": {
     "above": false,
     "below": false
+  },
+  "RELIANCE.NS": {
+    "above": false,
+    "below": true
   }
 }
