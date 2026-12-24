@@ -34,6 +34,7 @@ th:first-child{text-align:left;position:sticky;left:0;background:var(--card)}
 .watch h2{margin:0 0 12px;font-size:24px}
 .watch .big{font-size:34px;line-height:1.2;font-weight:700;color:var(--accent);margin-bottom:12px;font-variant-numeric:tabular-nums}
 @media(max-width:640px){.watch{grid-template-columns:minmax(0,1fr);padding:16px}}
+.facts td{white-space:normal;min-width:110px;vertical-align:top}
 .note{margin-top:28px;font-size:14px}
 """
 
@@ -42,6 +43,34 @@ def months_of(row):
     """[('2026-07', 'Jul'), ..., ('2026-12', 'Dec so far')] from the CSV column names"""
     keys = [k[:-4] for k in row if k.endswith("_low") and k[:4].isdigit()]
     return [(k, f"{date.fromisoformat(k + '-01'):%b}" + (" so far" if k == keys[-1] else "")) for k in keys]
+
+
+def low_trend(row):
+    """How the monthly low moved over the last three months"""
+    lows = [int(row[k + "_low"]) for k, _ in months_of(row)[-3:] if row[k + "_low"]]
+    if len(lows) == 3 and lows[0] > lows[1] > lows[2]:
+        return "Falling"
+    if len(lows) == 3 and lows[0] < lows[1] < lows[2]:
+        return "Rising"
+    return "Mixed"
+
+
+def compare_table(rows, facts):
+    """Facts to weigh up, side by side. It does not rank or recommend."""
+    facts = {f["symbol"]: f for f in facts}
+    def above_low(r):
+        return f"{max(0, (float(r['price_now']) / float(r['six_month_low']) - 1) * 100):.0f}%"
+    def below_high(r):
+        return f"{max(0, (1 - float(r['price_now']) / float(r['six_month_high'])) * 100):.0f}%"
+    lines = [("Above 6-month low", above_low), ("Below 6-month high", below_high),
+             ("Monthly low, last 3 months", low_trend),
+             ("Yearly profit", lambda r: escape(facts.get(r["symbol"], {}).get("yearly_profit") or "–")),
+             ("Latest quarter", lambda r: escape(facts.get(r["symbol"], {}).get("latest_quarter") or "–"))]
+    head = "".join(f"<th scope=col>{escape(r['company'])}</th>" for r in rows)
+    body = "".join(f"<tr><th scope=row>{label}</th>" + "".join(f"<td>{f(r)}</td>" for r in rows) + "</tr>\n"
+                   for label, f in lines)
+    return (f"<div class='wrap facts'><table><thead><tr><th scope=col>Fact</th>{head}</tr></thead>"
+            f"<tbody>\n{body}</tbody></table></div>")
 
 
 def num(value):
@@ -111,6 +140,11 @@ def main():
 {table(companies)}
 <h2>Last 6 months: shortlisted</h2>
 {table(short)}
+<h2>Compare the shortlisted companies</h2>
+{compare_table(short, read("fundamentals.csv"))}
+<p class="key">These are facts to weigh up, not a recommendation to buy. "Falling" means each month's low was lower than
+the month before. Yearly profit compares the year to March 2026 with the year before; latest quarter is July to
+September 2026. Profit figures are updated by hand.</p>
 <p class="note">Each month shows its lowest–highest closing price. Prices update after the market closes, Monday to
 Friday; if an update fails, the last saved prices stay with their date at the top. Source: Yahoo Finance. A price near
 its low can keep falling. This is not investment advice.</p>

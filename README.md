@@ -42,6 +42,7 @@ https://sajid-ideas.github.io/price-drop-cheks/ is built from three lists:
 - `alerts.csv`: stocks shown at the top. This file does not send alerts; those come only from `stocks.csv`.
 - `companies.csv`: all the companies being compared
 - `shortlisted.csv`: the shortlisted ones
+- `fundamentals.csv`: profit notes for the comparison table, updated by hand
 
 `update_watchlist.py` fills in the latest closing prices and each month's lowest and highest for the last 6 months, then
 rebuilds `index.html`. It runs after the market closes, Monday to Friday (Actions -> Update stock report). If any price
