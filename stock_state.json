@@ -1,7 +1,7 @@
 {
   "ADANIENT.NS": {
     "above": false,
-    "below": false
+    "below": true
   },
   "INFY.NS": {
     "above": false,
@@ -9,6 +9,6 @@
   },
   "RELIANCE.NS": {
     "above": false,
-    "below": false
+    "below": true
   }
 }
