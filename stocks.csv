@@ -4,3 +4,4 @@
 # above_price:  alert when it rises to this price or higher.
 name,symbol,drop_percent,below_price,above_price
 Reliance,RELIANCE.NS,,1250,1300
+Adani Enterprises,ADANIENT.NS,,2300,2500
