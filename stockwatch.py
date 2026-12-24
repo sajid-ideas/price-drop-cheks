@@ -85,11 +85,12 @@ def check_alerts(stock: dict, price: float, previous: float, last: dict, today: 
 
 
 def alert_text(stock: dict, price: float) -> str:
-    lines = [stock["name"], f"Price now: ₹{price:,.2f}"]
+    lines = [stock["name"]]
     if stock["below"] is not None:
         lines.append(f"Low limit: ₹{stock['below']:,.0f}")
     if stock["above"] is not None:
         lines.append(f"High limit: ₹{stock['above']:,.0f}")
+    lines.append(f"Price now: ₹{price:,.2f}")
     return "\n".join(lines)
 
 

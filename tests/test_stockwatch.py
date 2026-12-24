@@ -58,7 +58,7 @@ class StockWatchTest(unittest.TestCase):
 
     def test_message_is_short(self):
         self.assertEqual(sw.alert_text({"name": "Reliance", "below": 1250, "above": 1300}, 1228.8),
-                         "Reliance\nPrice now: ₹1,228.80\nLow limit: ₹1,250\nHigh limit: ₹1,300")
+                         "Reliance\nLow limit: ₹1,250\nHigh limit: ₹1,300\nPrice now: ₹1,228.80")
 
     def test_blocked_source_fails_run(self):
         with patch.object(sw, "fetch", side_effect=OSError("429")):
