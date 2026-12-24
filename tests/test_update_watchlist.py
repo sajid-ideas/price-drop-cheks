@@ -58,6 +58,14 @@ class UpdateTest(unittest.TestCase):
             self.assertEqual(uw.main(), 0)
         self.assertIn("New Co", (self.dir / "index.html").read_text())
 
+    def test_not_shortlisted_table(self):
+        br.main()
+        html = (self.dir / "index.html").read_text()
+        part = html.split("<h2>Last 6 months: not shortlisted</h2>")[1].split("<h2>")[0]
+        picked = {r["company"] for r in br.read("shortlisted.csv")}
+        for r in br.read("companies.csv"):
+            self.assertEqual(f">{r['company']}<" in part, r["company"] not in picked, r["company"])
+
     def test_alert_status(self):
         level = {"name": "X", "symbol": "X.NS", "below_price": "1250", "above_price": "1300"}
         for price, text in ((1250, "At or below low alert"), (1275, "Between the two"), (1300, "At or above high alert")):

@@ -121,6 +121,9 @@ def read(name):
 def main():
     companies, short = read("companies.csv"), read("shortlisted.csv")
     levels = {r["symbol"]: r for r in read("stocks.csv")}
+    picked = {r["symbol"] for r in short}
+    rest = [r for r in companies if r["symbol"] not in picked]
+    rest_section = f"<h2>Last 6 months: not shortlisted</h2>\n{table(rest)}" if rest else ""
     prices = {r["symbol"]: float(r["price_now"]) for r in companies + short + read("alerts.csv")}
     watch = "\n".join(watch_card(r, levels) for r in read("alerts.csv"))
     day = date.fromisoformat(max(r["price_date"] for r in companies))
@@ -137,6 +140,7 @@ def main():
 {table(companies)}
 <h2>Last 6 months: shortlisted</h2>
 {table(short)}
+{rest_section}
 <h2>Alerts</h2>
 {alert_table(list(levels.values()), prices)}
 <p class="key">A Telegram message is sent when a price reaches its low or high alert.</p>
