@@ -1,6 +1,6 @@
 """Refresh the prices in alerts.csv, companies.csv and shortlisted.csv from Yahoo Finance, then rebuild index.html.
 To add or remove a company, edit its line in the CSV: only the company and symbol columns need filling in.
-If any price cannot be read, nothing is changed, so the page never mixes old and new prices."""
+If any price cannot be read, or is older than the saved one, nothing is changed, so the page never mixes old and new prices."""
 from __future__ import annotations
 
 import csv
@@ -25,8 +25,15 @@ def parse_closes(body: str) -> list[tuple[str, float]]:
     """[('2026-12-23', 1235.0), ...], oldest first"""
     result = json.loads(body)["chart"]["result"][0]
     closes = result["indicators"]["quote"][0]["close"]
-    return [(f"{datetime.fromtimestamp(t, IST):%Y-%m-%d}", c)
+    rows = [(f"{datetime.fromtimestamp(t, IST):%Y-%m-%d}", c)
             for t, c in zip(result["timestamp"], closes) if c is not None]
+    # Yahoo sometimes leaves the latest day out of the list for a few hours, but still gives its price here.
+    meta = result.get("meta", {})
+    if rows and meta.get("regularMarketTime") and meta.get("regularMarketPrice"):
+        day = f"{datetime.fromtimestamp(meta['regularMarketTime'], IST):%Y-%m-%d}"
+        if day > rows[-1][0]:
+            rows.append((day, float(meta["regularMarketPrice"])))
+    return rows
 
 
 def get_closes(symbol: str) -> list[tuple[str, float]]:
@@ -75,6 +82,11 @@ def main() -> int:
             return 1
         print(f"  {symbol}: Rs {closes[symbol][-1][1]:,.2f} on {closes[symbol][-1][0]}")
         time.sleep(PAUSE)
+    older = [r["symbol"] for rows in lists.values() for r in rows
+             if r.get("price_date") and closes[r["symbol"]][-1][0] < r["price_date"]]
+    if older:
+        print(f"  ! Older prices than the saved ones for {', '.join(dict.fromkeys(older))}. Nothing was changed.")
+        return 0
     months = last_six_months(max(c[-1][0] for c in closes.values()))
     for name, rows in lists.items():
         new = [make_row(r["company"], r["symbol"], closes[r["symbol"]], months) for r in rows]

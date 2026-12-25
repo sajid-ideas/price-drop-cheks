@@ -51,6 +51,18 @@ class UpdateTest(unittest.TestCase):
             self.assertEqual(uw.main(), 1)
         self.assertEqual(before, {f: (self.dir / f).read_text() for f in uw.FILES})
 
+    def test_never_goes_back_to_an_older_day(self):
+        before = {f: (self.dir / f).read_text() for f in uw.FILES}
+        with patch.object(uw, "fetch", return_value=body([p for p in PRICES if p[0] < "2026-12-02"])):
+            self.assertEqual(uw.main(), 0)
+        self.assertEqual(before, {f: (self.dir / f).read_text() for f in uw.FILES})
+
+    def test_latest_day_missing_from_the_list(self):
+        data = json.loads(body(PRICES))
+        when = int(datetime.fromisoformat("2027-01-06T15:38:00+05:30").timestamp())
+        data["chart"]["result"][0]["meta"] = {"regularMarketPrice": 150.5, "regularMarketTime": when}
+        self.assertEqual(uw.parse_closes(json.dumps(data))[-2:], [("2027-01-05", 138.25), ("2027-01-06", 150.5)])
+
     def test_new_company_needs_only_name_and_symbol(self):
         with open(self.dir / "companies.csv", "a") as f:
             f.write("New Co,NEW.NS\n")
