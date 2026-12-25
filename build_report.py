@@ -138,9 +138,9 @@ def main():
 <p class="key"><i></i> Shortlisted ({len(short)})</p>
 <h2>Last 6 months: all companies</h2>
 {table(companies)}
+{rest_section}
 <h2>Last 6 months: shortlisted</h2>
 {table(short)}
-{rest_section}
 <h2>Alerts</h2>
 {alert_table(list(levels.values()), prices)}
 <p class="key">A Telegram message is sent when a price reaches its low or high alert.</p>
