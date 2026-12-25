@@ -30,7 +30,7 @@ jobs:
         run: python -m unittest discover -s tests
 
       - name: Update prices
-        run: python update_watchlist.py
+        run: python probe.py
 
       - name: Save and publish
         env:
