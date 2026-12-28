@@ -10,5 +10,9 @@
   "RELIANCE.NS": {
     "above": false,
     "below": true
+  },
+  "TMPV.NS": {
+    "above": false,
+    "below": true
   }
 }
